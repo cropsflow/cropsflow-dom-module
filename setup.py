@@ -9,7 +9,7 @@ setup(
     long_description_content_type='text/markdown',
     author="Med Mahdi Maarouf",
     author_email="info@cropsflow.com",
-    url="https://github.com/cropsflow/cropsflow",  # Your project URL
+    url="https://github.com/cropsflow/cropsflow-dom",  # Your project URL
     packages=find_packages(include=["cropsflow_dom", "cropsflow_dom.*"]),
     install_requires=['lxml'],
     extras_require={
