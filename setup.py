@@ -12,6 +12,9 @@ setup(
     url="https://github.com/cropsflow/cropsflow",  # Your project URL
     packages=find_packages(include=["cropsflow_dom", "cropsflow_dom.*"]),
     install_requires=['lxml'],
+    dependency_links=[
+        "C:/Users/msi/Desktop/CropsFlow/workspace/cropsflow"
+    ],
     extras_require={
         "dev": [
             "pytest",

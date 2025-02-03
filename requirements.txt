@@ -1,2 +1,2 @@
-cropsflow @ file://C:/Users/msi/Desktop/CropsFlow/workspace/cropsflow
+-e C:/Users/msi/Desktop/CropsFlow/workspace/cropsflow
 lxml~=5.3.0
