@@ -1,11 +1,26 @@
 from cropsflow.common.decorators import module
 
-from cropsflow_dom.html import HTMLAttributeAction, HTMLSelectAllAction, HTMLTextAction
+from .actions import HTMLHasChildAction, HTMLSelectAllAction, HTMLSelectFirstAction
+from .pipes import HTMLAttributePipe, HTMLTextContentPipe
+from .services import HtmlService
 
 
 @module(
-    declarations=[HTMLAttributeAction, HTMLSelectAllAction, HTMLTextAction],
-    exports=[HTMLAttributeAction, HTMLSelectAllAction, HTMLTextAction]
+    providers=[HtmlService],
+    declarations=[
+        HTMLHasChildAction,
+        HTMLSelectAllAction,
+        HTMLSelectFirstAction,
+        HTMLAttributePipe,
+        HTMLTextContentPipe
+    ],
+    exports=[
+        HTMLHasChildAction,
+        HTMLSelectAllAction,
+        HTMLSelectFirstAction,
+        HTMLAttributePipe,
+        HTMLTextContentPipe
+    ]
 )
 class HTMLModule:
     pass

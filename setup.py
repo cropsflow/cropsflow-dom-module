@@ -11,9 +11,13 @@ setup(
     author_email="info@cropsflow.com",
     url="https://github.com/cropsflow/cropsflow-dom",  # Your project URL
     packages=find_packages(include=["cropsflow_dom", "cropsflow_dom.*"]),
-    install_requires=['lxml'],
+    install_requires=[
+        'lxml',
+        "cssselect"
+    ],
     dependency_links=[
-        "C:/Users/msi/Desktop/CropsFlow/workspace/cropsflow"
+        "C:/Users/msi/Desktop/CropsFlow/workspace/cropsflow",
+
     ],
     extras_require={
         "dev": [

@@ -27,19 +27,19 @@ class HTMLTaskContext(DOMTaskContext[html.HtmlElement]):
 
     def find_elements_by_tag(self, tag: str) -> List[html.HtmlElement]:
         """Finds all elements with a specific tag."""
-        return self.element.findall(f".//{tag}")
+        return self.element.findall(f".//{tag}") or []
 
     def find_elements_by_class(self, class_name: str) -> List[html.HtmlElement]:
         """Finds all elements with a specific class name."""
-        return self.element.xpath(f"//*[contains(concat(' ', normalize-space(@class), ' '), ' {class_name} ')]")
+        return self.element.xpath(f"//*[contains(concat(' ', normalize-space(@class), ' '), ' {class_name} ')]") or []
 
     def find_elements_by_xpath(self, xpath: str) -> List[html.HtmlElement]:
         """Finds elements using an XPath expression."""
-        return self.element.xpath(xpath)
+        return self.element.xpath(xpath) or []
 
     def find_elements_by_css(self, css_selector: str) -> List[html.HtmlElement]:
         """Finds elements using a CSS selector."""
-        return self.element.cssselect(css_selector)
+        return self.element.cssselect(css_selector) or []
 
     def get_text(self) -> str:
         """Extracts all text content from the HTML document."""
