@@ -1,3 +1,3 @@
 from .actions import *
-from .contexts import *
+from .xml_task_context import XMLTaskContext
 from .xml_module import XMLModule

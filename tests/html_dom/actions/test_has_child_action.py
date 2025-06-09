@@ -1,9 +1,9 @@
 import pytest
 from lxml import html
 
-from cropsflow_dom.html.actions.html_has_child_action import HTMLHasChildAction
-from cropsflow_dom.html import HTMLTaskContext
-from cropsflow_dom.html.services.html_service import HtmlService
+from cropsflow_dom.html_dom.actions.html_has_child_action import HTMLHasChildAction
+from cropsflow_dom.html_dom import HTMLTaskContext
+from cropsflow_dom.html_dom.services.html_service import HtmlService
 
 
 @pytest.fixture
@@ -12,15 +12,16 @@ def html_service():
 
 
 @pytest.fixture
-def html_element():
-    return html.fromstring("""
-        <html>
-            <body>
-                <div class="target" id="div1"><span>Hello</span></div>
-                <div class="not-target"><p>Other</p></div>
-            </body>
-        </html>
-    """)
+def html_content():
+    return """
+    <html>
+        <body>
+            <div class="item">Item 1</div>
+            <div class="item">Item 2</div>
+            <div class="item">Item 3</div>
+        </body>
+    </html>
+    """
 
 
 @pytest.fixture

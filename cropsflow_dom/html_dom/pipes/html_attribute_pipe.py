@@ -28,9 +28,11 @@ class HTMLAttributePipe(Pipe[str]):
         html_element: html.HtmlElement = None
 
         if css_selector is not None:
-            html_element = self.html_service.find_elements_by_css(element=context.element, css_selector=css_selector)[0]
+            html_elements = self.html_service.find_elements_by_css(element=context.element, css_selector=css_selector)
+            html_element = html_elements[0] if len(html_elements) > 0 else None
         elif xpath_selector is not None:
-            html_element = self.html_service.find_elements_by_xpath(element=context.element, xpath=xpath_selector)[0]
+            html_elements = self.html_service.find_elements_by_xpath(element=context.element, xpath=xpath_selector)
+            html_element = html_elements[0] if len(html_elements) > 0 else None
         else:
             html_element = context.element
 

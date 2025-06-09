@@ -3,9 +3,9 @@ from lxml import html
 from typing import Dict, Any
 from unittest.mock import AsyncMock
 
-from cropsflow_dom.html.actions import HTMLSelectAllAction
-from cropsflow_dom.html.services.html_service import HtmlService
-from cropsflow_dom.html.html_context import HTMLTaskContext
+from cropsflow_dom.html_dom.actions import HTMLSelectAllAction
+from cropsflow_dom.html_dom.services.html_service import HtmlService
+from cropsflow_dom.html_dom.html_context import HTMLTaskContext
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ def html_service():
 
 @pytest.fixture
 def context(html_content, html_service):
-    return HTMLTaskContext(html_service.parse(html_content))
+    return HTMLTaskContext(element=html_service.parse(html_content))
 
 
 @pytest.mark.asyncio

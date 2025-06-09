@@ -1,8 +1,7 @@
 from typing import Dict, Any
 
 from cropsflow.common import Action, action, option, TaskContext
-
-from ..contexts import XMLTaskContext
+from ..xml_task_context import XMLTaskContext
 
 
 @action(selector='xml-select_all')

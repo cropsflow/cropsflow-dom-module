@@ -1,6 +1,6 @@
 from cropsflow.common.decorators import module
 
-from cropsflow_dom.xml import XMLTextAction, XMLSelectAllAction, XMLAttributeAction
+from .actions import XMLTextAction, XMLSelectAllAction, XMLAttributeAction
 
 
 @module(

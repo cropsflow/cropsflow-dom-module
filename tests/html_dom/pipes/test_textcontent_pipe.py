@@ -1,7 +1,7 @@
 import pytest
-from cropsflow_dom.html.pipes.html_textcontent_pipe import HTMLTextContentPipe
-from cropsflow_dom.html.services.html_service import HtmlService
-from cropsflow_dom.html.html_context import HTMLTaskContext
+from cropsflow_dom.html_dom.pipes.html_textcontent_pipe import HTMLTextContentPipe
+from cropsflow_dom.html_dom.services.html_service import HtmlService
+from cropsflow_dom.html_dom.html_context import HTMLTaskContext
 
 
 @pytest.fixture

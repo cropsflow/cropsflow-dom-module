@@ -1,8 +1,8 @@
 import pytest
 import asyncio
-from cropsflow_dom.html import HTMLTaskContext
-from cropsflow_dom.html.services.html_service import HtmlService
-from cropsflow_dom.html.actions.html_select_first_action import HTMLSelectFirstAction
+from cropsflow_dom.html_dom import HTMLTaskContext
+from cropsflow_dom.html_dom.services.html_service import HtmlService
+from cropsflow_dom.html_dom.actions.html_select_first_action import HTMLSelectFirstAction
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def context(html_content, html_service):
 async def test_select_first_with_css_selector(html_service, context):
     action = HTMLSelectFirstAction(html_service)
     options = {'css': '.item'}
-    result = await action.run(context, options)
+    result = await action.run(context=context, options=options)
     assert isinstance(result, HTMLTaskContext)
     assert result.element.text == 'Item 1'
 

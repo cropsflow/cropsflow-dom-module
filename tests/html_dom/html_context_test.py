@@ -1,7 +1,7 @@
 import pytest
 
-from cropsflow_dom.html import HTMLTaskContext
-from cropsflow_dom.html.services import HtmlService
+from cropsflow_dom.html_dom import HTMLTaskContext
+from cropsflow_dom.html_dom.services import HtmlService
 
 html_source = """
 <!DOCTYPE html>

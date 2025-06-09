@@ -1,7 +1,7 @@
 import pytest
 from lxml import html
 
-from cropsflow_dom.html.services import HtmlService
+from cropsflow_dom.html_dom.services import HtmlService
 
 sample_html = """
 <!DOCTYPE html>

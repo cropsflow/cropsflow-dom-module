@@ -6,10 +6,10 @@ from ..html_context import HTMLTaskContext
 from ..services import HtmlService
 
 
-@action(selector='html-select_all', auto_next=False)
+@action(selector='html-select-first')
 @option(key='xpath', meta_type=str, default=None)
 @option(key='css', meta_type=str, default=None)
-class HTMLSelectAllAction(Action):
+class HTMLSelectFirstAction(Action):
     def __init__(self, html_service: HtmlService):
         self.html_service = html_service
 
@@ -21,9 +21,13 @@ class HTMLSelectAllAction(Action):
 
         if css_selector is not None:
             html_elements = self.html_service.find_elements_by_css(element=context.element, css_selector=css_selector)
-        if xpath_selector is not None:
+        elif xpath_selector is not None:
             html_elements = self.html_service.find_elements_by_xpath(element=context.element, xpath=xpath_selector)
+        else:
+            raise Exception("Neither 'xpath' or 'css' selection pattern was provided")
 
-        for element in html_elements:
-            await self.next(HTMLTaskContext(element=element))
-        return context
+        if len(html_elements) > 0:
+            return HTMLTaskContext(element=html_elements[0])
+        else:
+            raise Exception(
+                f"Could not find element by selector {'css' if css_selector else 'xpath'} : '{css_selector or xpath_selector}'")

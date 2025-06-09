@@ -1,35 +1,31 @@
 from dataclasses import dataclass
-import xml.etree.ElementTree as ET
+from typing import List, Optional
 
-from dataclasses import dataclass
-from typing import List, Optional, Any
-
-from lxml import etree as ET
-
-from ...dom_task_context import DOMTaskContext
+from dom_task_context import DOMTaskContext
+from xml.etree import ElementTree
 
 
 @dataclass
-class XMLTaskContext(DOMTaskContext[ET.Element]):
+class XMLTaskContext(DOMTaskContext[ElementTree.Element]):
     @staticmethod
     def fromstring(source: str) -> "XMLTaskContext":
         """Creates an XMLTaskContext from a string."""
-        return XMLTaskContext(element=ET.fromstring(source))
+        return XMLTaskContext(element=ElementTree.fromstring(source))
 
     @staticmethod
     def parse(path: str) -> "XMLTaskContext":
         """Creates an XMLTaskContext by parsing an XML file from a path."""
         return XMLTaskContext(element=ET.parse(path).getroot())
 
-    def find_elements_by_tag(self, tag: str) -> List[ET.Element]:
+    def find_elements_by_tag(self, tag: str) -> List[ElementTree.Element]:
         """Finds elements by their tag name."""
         return self.element.findall(tag)
 
-    def find_elements_by_xpath(self, xpath: str) -> List[ET.Element]:
+    def find_elements_by_xpath(self, xpath: str) -> List[ElementTree.Element]:
         """Finds elements using an XPath query."""
         return self.element.xpath(xpath)
 
-    def get_element_by_id(self, id: str) -> Optional[ET.Element]:
+    def get_element_by_id(self, id: str) -> Optional[ElementTree.Element]:
         """Finds an element by its ID attribute."""
         return self.element.xpath(f"//*[@id='{id}']")[0] if self.element.xpath(f"//*[@id='{id}']") else None
 
@@ -54,7 +50,7 @@ class XMLTaskContext(DOMTaskContext[ET.Element]):
             if parent is not None:
                 parent.remove(element)
 
-    def append_element(self, parent_xpath: str, new_element: ET.Element) -> None:
+    def append_element(self, parent_xpath: str, new_element: ElementTree.Element) -> None:
         """Appends a new element as a child to a parent element found by XPath."""
         parents = self.find_elements_by_xpath(parent_xpath)
         if parents:
