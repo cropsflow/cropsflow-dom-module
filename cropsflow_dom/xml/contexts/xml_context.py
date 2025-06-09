@@ -1,10 +1,12 @@
 from dataclasses import dataclass
 import xml.etree.ElementTree as ET
-from cropsflow_dom.abstracts import DOMTaskContext
 
 from dataclasses import dataclass
 from typing import List, Optional, Any
+
 from lxml import etree as ET
+
+from ...dom_task_context import DOMTaskContext
 
 
 @dataclass

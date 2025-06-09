@@ -2,14 +2,17 @@ from typing import Dict, Any
 
 from cropsflow.common import Action, action, option, TaskContext
 
-from ..contexts import HTMLTaskContext
-from cropsflow_dom.xml import XMLTaskContext
+from ..html_context import HTMLTaskContext
+from ..services import HtmlService
 
 
 @action(selector='html-select-first')
 @option(key='xpath', meta_type=str, default=None)
 @option(key='css', meta_type=str, default=None)
 class HTMLSelectFirstAction(Action):
+    def __init__(self, html_service: HtmlService):
+        self.html_service = html_service
+
     async def run(self, context: HTMLTaskContext, options: Dict[str, Any] = {}) -> TaskContext:
         xpath_selector: str = options.get('xpath', None)
         css_selector: str = options.get('css', None)
@@ -17,9 +20,11 @@ class HTMLSelectFirstAction(Action):
         html_elements = []
 
         if css_selector is not None:
-            html_elements = context.find_elements_by_css(css_selector=css_selector)
+            html_elements = self.html_service.find_elements_by_css(element=context.element, css_selector=css_selector)
         if xpath_selector is not None:
-            html_elements = context.find_elements_by_xpath(xpath_selector=xpath_selector)
+            html_elements = self.html_service.find_elements_by_xpath(element=context.element, xpath=xpath_selector)
 
         if len(html_elements) > 0:
-            await self.next(XMLTaskContext(element=html_elements[0]))
+            return HTMLTaskContext(element=html_elements[0])
+        else:
+            return context
