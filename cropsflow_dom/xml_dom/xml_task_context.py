@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import List, Optional
 
-from dom_task_context import DOMTaskContext
+from ..dom_task_context import DOMTaskContext
 from xml.etree import ElementTree
 
 
