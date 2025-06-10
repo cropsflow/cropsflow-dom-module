@@ -8,6 +8,7 @@ from cropsflow_dom.html_dom.actions.html_select_first_action import HTMLSelectFi
 @pytest.fixture
 def html_content():
     return """
+    <!DOCTYPE html>
     <html>
         <body>
             <div class="item">Item 1</div>
@@ -33,6 +34,7 @@ def context(html_content, html_service):
 async def test_select_first_with_css_selector(html_service, context):
     action = HTMLSelectFirstAction(html_service)
     options = {'css': '.item'}
+    print('------>', html_service.to_string(element=context.element, pretty_print=True))
     result = await action.run(context=context, options=options)
     assert isinstance(result, HTMLTaskContext)
     assert result.element.text == 'Item 1'
@@ -51,24 +53,21 @@ async def test_select_first_with_xpath_selector(html_service, context):
 async def test_select_first_with_invalid_css(html_service, context):
     action = HTMLSelectFirstAction(html_service)
     options = {'css': '.not-exist'}
-    result = await action.run(context, options)
-    # Should return the same context if no elements found
-    assert result is context
+    with pytest.raises(Exception):
+        result = await action.run(context, options)
 
 
 @pytest.mark.asyncio
 async def test_select_first_with_invalid_xpath(html_service, context):
     action = HTMLSelectFirstAction(html_service)
     options = {'xpath': '//nothing'}
-    result = await action.run(context, options)
-    # Should return the same context if no elements found
-    assert result is context
+    with pytest.raises(Exception):
+        result = await action.run(context, options)
 
 
 @pytest.mark.asyncio
 async def test_select_first_with_no_selector(html_service, context):
     action = HTMLSelectFirstAction(html_service)
     options = {}  # No selectors
-    result = await action.run(context, options)
-    # Should return the same context if no elements specified
-    assert result is context
+    with pytest.raises(Exception):
+        result = await action.run(context, options)

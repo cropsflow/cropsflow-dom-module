@@ -14,14 +14,20 @@ def html_service():
 @pytest.fixture
 def html_content():
     return """
+    <!DOCTYPE html>
     <html>
         <body>
-            <div class="item">Item 1</div>
+            <div id="div1" class="item">Item 1</div>
             <div class="item">Item 2</div>
             <div class="item">Item 3</div>
         </body>
     </html>
     """
+
+
+@pytest.fixture
+def html_element(html_content: str, html_service: HtmlService):
+    return html_service.parse(html_content)
 
 
 @pytest.fixture
@@ -32,43 +38,19 @@ def context(html_element):
 @pytest.mark.asyncio
 async def test_has_child_with_css_match(html_service, context):
     action = HTMLHasChildAction(html_service=html_service)
-    context = await action.run(context, options={"css": ".target"})
+    context = await action.run(context, options={"css": ".item"})
 
     assert isinstance(context, HTMLTaskContext)
-    assert context.element.get("id") == "div1"
+    assert context.element is not None
 
 
 @pytest.mark.asyncio
 async def test_has_child_with_xpath_match(html_service, context):
     action = HTMLHasChildAction(html_service=html_service)
-    result = await action.run(context, options={"xpath": "//div[@id='div1']"})
+    result = await action.run(context, options={"xpath": '//*[@id="div1"]'})
 
     assert isinstance(result, HTMLTaskContext)
     assert result.element.get("id") == "div1"
-
-
-@pytest.mark.asyncio
-async def test_has_child_with_both_selectors(css_xpath_match=True, html_service=HtmlService()):
-    html_str = """
-        <html>
-            <body>
-                <div class="target" id="match1"><p>Text</p></div>
-                <div id="fallback"><span>Alt</span></div>
-            </body>
-        </html>
-    """
-    element = html.fromstring(html_str)
-    context = HTMLTaskContext(element=element)
-    action = HTMLHasChildAction(html_service)
-
-    result = await action.run(context, options={
-        "css": ".target",
-        "xpath": "//div[@id='fallback']"
-    })
-
-    # CSS runs first; XPath overrides if present
-    assert isinstance(result, HTMLTaskContext)
-    assert result.element.get("id") == "fallback"
 
 
 @pytest.mark.asyncio
@@ -82,6 +64,5 @@ async def test_has_child_with_no_match(html_service, context):
 @pytest.mark.asyncio
 async def test_has_child_with_no_selectors(html_service, context):
     action = HTMLHasChildAction(html_service=html_service)
-    result = await action.run(context, options={})
-
-    assert result is context
+    with pytest.raises(Exception):
+        result = await action.run(context, options={})

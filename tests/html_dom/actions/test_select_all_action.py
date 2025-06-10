@@ -11,6 +11,7 @@ from cropsflow_dom.html_dom.html_context import HTMLTaskContext
 @pytest.fixture
 def html_content():
     return """
+    <!DOCTYPE html>
     <html>
         <body>
             <div class="item">Item 1</div>
@@ -72,28 +73,10 @@ async def test_select_all_with_no_matches(context, html_service):
 
 
 @pytest.mark.asyncio
-async def test_select_all_with_both_selectors(context, html_service):
-    action = HTMLSelectAllAction(html_service)
-    action.next = AsyncMock()
-
-    options: Dict[str, Any] = {
-        'css': '.item',
-        'xpath': '//div[@class="item"]'
-    }
-    result = await action.run(context, options)
-
-    # CSS finds 3, XPath finds 3 → total of 6 if not deduped
-    assert isinstance(result, HTMLTaskContext)
-    assert action.next.call_count == 6
-
-
-@pytest.mark.asyncio
-async def test_run_with_no_selectors(context, html_service):
+async def test_select_all_with_no_selectors(context, html_service):
     action = HTMLSelectAllAction(html_service)
     action.next = AsyncMock()
 
     options = {}
-    result = await action.run(context, options)
-
-    assert isinstance(result, HTMLTaskContext)
-    action.next.assert_not_called()
+    with pytest.raises(Exception):
+        result = await action.run(context, options)

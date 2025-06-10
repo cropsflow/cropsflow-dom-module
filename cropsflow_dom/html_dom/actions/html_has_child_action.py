@@ -28,5 +28,4 @@ class HTMLHasChildAction(Action):
 
         if len(html_elements) > 0:
             await self.next(context=HTMLTaskContext(element=html_elements[0]))
-        else:
-            return context
+        return context

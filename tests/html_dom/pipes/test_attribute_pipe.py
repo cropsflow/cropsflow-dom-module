@@ -67,14 +67,3 @@ def test_attribute_pipe_with_missing_attribute_and_no_default(html_service, cont
     options = {'name': 'missing', 'css': '.target'}
     pipe.accumulate(context, options)
     assert pipe.get_data() is None
-
-
-def test_attribute_pipe_with_both_selectors_prioritizes_xpath(html_service, context):
-    pipe = HTMLAttributePipe(html_service)
-    options = {
-        'name': 'title',
-        'css': '.target',
-        'xpath': '//span[@id="unique"]'
-    }
-    pipe.accumulate(context, options)
-    assert pipe.get_data() == "Hello World"

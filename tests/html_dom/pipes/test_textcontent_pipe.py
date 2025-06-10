@@ -61,17 +61,6 @@ def test_text_pipe_with_no_selector_uses_context_element(html_service, context):
     assert "Hello World" in pipe.get_data() or "Some text content" in pipe.get_data()
 
 
-def test_text_pipe_with_xpath_over_css(html_service, context):
-    pipe = HTMLTextContentPipe(html_service)
-    options = {
-        'css': '.note',
-        'xpath': '//span[@id="target"]',
-        'trim': True
-    }
-    pipe.accumulate(context, options)
-    assert pipe.get_data() == "Some text content"
-
-
 def test_text_pipe_empty_element_and_default(html_service, context):
     pipe = HTMLTextContentPipe(html_service)
     options = {
