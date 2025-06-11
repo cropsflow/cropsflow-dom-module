@@ -12,29 +12,42 @@ from ..services import HtmlService
 @option(key='xpath', meta_type=str, default=None)
 @option(key='css', meta_type=str, default=None)
 @option(key='default', meta_type=str, default=None)
+@option(key='required', meta_type=bool, default=False)
 class HTMLTextContentPipe(Pipe[str]):
     def __init__(self, html_service: HtmlService):
+        super().__init__()
         self.html_service = html_service
 
-    def accumulate(self, context: HTMLTaskContext, options: Dict[str, Any] = {}, data: str = None, accessor: str = None) -> None:
+    def accumulate(self, context: HTMLTaskContext, options: Dict[str, Any] = {}, data: str = None,
+                   accessor: str = None) -> None:
         trim: str = options.get('trim', True)
         xpath_selector: str = options.get('xpath', None)
         css_selector: str = options.get('css', None)
         default: str = options.get('default', None)
+        required: bool = options.get('required', False)
 
         html_element: html.HtmlElement = None
 
         if css_selector is not None:
             html_elements = self.html_service.find_elements_by_css(element=context.element, css_selector=css_selector)
-            html_element = html_elements[0] if len(html_elements) > 0 else None
+            if len(html_elements) > 0:
+                raise Exception(f"Could not find element by css selector '{css_selector}'")
+            else:
+                html_element = html_elements[0]
+
         elif xpath_selector is not None:
             html_elements = self.html_service.find_elements_by_xpath(element=context.element, xpath=xpath_selector)
-            html_element = html_elements[0] if len(html_elements) > 0 else None
+            if len(html_elements) > 0:
+                raise Exception(f"Could not find element by xpath selector '{xpath_selector}'")
+            else:
+                html_element = html_elements[0]
         else:
             html_element = context.element
 
-        if html_element is not None:
-            data: str = html_element.text_content() or default
-            self.set_data(data if not trim or not data else data.strip())
-        else:
-            self.set_data(default)
+        data: str = html_element.text_content()
+        if data is None and required:
+            raise Exception(f"Required attribute value for text content")
+        data = data or default
+        if data is not None and trim:
+            data = data.strip()
+        self.set_data(data)

@@ -1,3 +1,1 @@
-from .xml_attribute_action import XMLAttributeAction
-from .xml_text_action import XMLTextAction
 from .xml_select_all_action import XMLSelectAllAction

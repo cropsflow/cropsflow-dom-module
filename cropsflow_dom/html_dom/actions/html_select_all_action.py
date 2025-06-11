@@ -12,7 +12,7 @@ from ..services import HtmlService
 @option(key='css', meta_type=str, default=None)
 class HTMLSelectAllAction(Action):
     def __init__(self, html_service: HtmlService):
-        self.html_service = html_service
+        self.html_service: HtmlService = html_service
 
     async def run(self, context: HTMLTaskContext, options: Dict[str, Any] = {}) -> TaskContext:
         xpath_selector: str = options.get('xpath', None)

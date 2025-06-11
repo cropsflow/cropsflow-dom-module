@@ -1,11 +1,11 @@
 from cropsflow.common.decorators import module
 
-from .actions import XMLTextAction, XMLSelectAllAction, XMLAttributeAction
+from .actions import XMLSelectAllAction
 
 
 @module(
-    declarations=[XMLAttributeAction, XMLSelectAllAction, XMLTextAction],
-    exports=[XMLAttributeAction, XMLSelectAllAction, XMLTextAction]
+    declarations=[XMLSelectAllAction],
+    exports=[XMLSelectAllAction]
 )
 class XMLModule:
     pass
