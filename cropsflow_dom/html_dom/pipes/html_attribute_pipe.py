@@ -13,7 +13,7 @@ from ..services import HtmlService
 @option(key='xpath', meta_type=str, default=None)
 @option(key='css', meta_type=str, default=None)
 @option(key='default', meta_type=str, default=None)
-@option(key='required', meta_type=bool, default=False)
+@option(key='required', meta_type=bool, default=True)
 class HTMLAttributePipe(Pipe[str]):
     def __init__(self, html_service: HtmlService):
         super().__init__(data=None)
@@ -26,7 +26,7 @@ class HTMLAttributePipe(Pipe[str]):
         xpath_selector: str = options.get('xpath', None)
         css_selector: str = options.get('css', None)
         default: str = options.get('default', None)
-        required: bool = options.get('required', False)
+        required: bool = options.get('required', True)
 
         html_element: html.HtmlElement = None
 
