@@ -32,14 +32,14 @@ class HTMLAttributePipe(Pipe[str]):
 
         if css_selector is not None:
             html_elements = self.html_service.find_elements_by_css(element=context.element, css_selector=css_selector)
-            if len(html_elements) > 0:
+            if not len(html_elements):
                 raise Exception(f"Could not find element by css selector '{css_selector}'")
             else:
                 html_element = html_elements[0]
 
         elif xpath_selector is not None:
             html_elements = self.html_service.find_elements_by_xpath(element=context.element, xpath=xpath_selector)
-            if len(html_elements) > 0:
+            if not len(html_elements):
                 raise Exception(f"Could not find element by xpath selector '{xpath_selector}'")
             else:
                 html_element = html_elements[0]

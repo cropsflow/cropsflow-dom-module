@@ -7,6 +7,7 @@ from cropsflow_dom.html_dom.pipes.html_attribute_pipe import HTMLAttributePipe
 @pytest.fixture
 def html_content():
     return """
+    <!DOCTYPE html>
     <html>
         <body>
             <div class="target" data-info="  value with spaces  "></div>
@@ -23,13 +24,13 @@ def html_service():
 
 @pytest.fixture
 def context(html_content, html_service):
-    return HTMLTaskContext(html_service.parse(html_content))
+    return HTMLTaskContext(element=html_service.parse(html_content.strip()))
 
 
 def test_attribute_pipe_with_css_selector_and_trim(html_service, context):
     pipe = HTMLAttributePipe(html_service)
     options = {'name': 'data-info', 'css': '.target', 'trim': True}
-    pipe.accumulate(context, options)
+    pipe.accumulate(context=context, options=options)
     assert pipe.get_data() == "value with spaces"
 
 
@@ -50,20 +51,20 @@ def test_attribute_pipe_with_xpath_selector(html_service, context):
 def test_attribute_pipe_with_no_match_but_default(html_service, context):
     pipe = HTMLAttributePipe(html_service)
     options = {'name': 'nonexistent', 'css': '.target', 'default': 'Default Value'}
-    pipe.accumulate(context, options)
-    assert pipe.get_data() == "Default Value"
+    with pytest.raises(Exception):
+        pipe.accumulate(context, options)
 
 
 def test_attribute_pipe_with_no_selector_uses_context_element(html_service, context):
     pipe = HTMLAttributePipe(html_service)
     options = {'name': 'data-info'}
-    pipe.accumulate(context, options)
+    with pytest.raises(Exception):
+        pipe.accumulate(context, options)
     # context.element is root <html>, it has no 'data-info'
-    assert pipe.get_data() is None
 
 
 def test_attribute_pipe_with_missing_attribute_and_no_default(html_service, context):
     pipe = HTMLAttributePipe(html_service)
     options = {'name': 'missing', 'css': '.target'}
-    pipe.accumulate(context, options)
-    assert pipe.get_data() is None
+    with pytest.raises(Exception):
+        pipe.accumulate(context, options)

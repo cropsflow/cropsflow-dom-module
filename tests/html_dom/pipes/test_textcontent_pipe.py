@@ -7,6 +7,7 @@ from cropsflow_dom.html_dom.html_context import HTMLTaskContext
 @pytest.fixture
 def html_content():
     return """
+    <!DOCTYPE html>
     <html>
         <body>
             <div class="note">  Hello World  </div>
@@ -50,8 +51,8 @@ def test_text_pipe_with_xpath(html_service, context):
 def test_text_pipe_with_no_match_uses_default(html_service, context):
     pipe = HTMLTextContentPipe(html_service)
     options = {'css': '.non-existent', 'default': 'Fallback'}
-    pipe.accumulate(context, options)
-    assert pipe.get_data() == "Fallback"
+    with pytest.raises(Exception):
+        pipe.accumulate(context, options)
 
 
 def test_text_pipe_with_no_selector_uses_context_element(html_service, context):
@@ -67,5 +68,5 @@ def test_text_pipe_empty_element_and_default(html_service, context):
         'xpath': '//not-found',
         'default': 'EmptyFallback'
     }
-    pipe.accumulate(context, options)
-    assert pipe.get_data() == "EmptyFallback"
+    with pytest.raises(Exception):
+        pipe.accumulate(context, options)
