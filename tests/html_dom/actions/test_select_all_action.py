@@ -1,11 +1,14 @@
-import pytest
-from lxml import html
 from typing import Dict, Any
 from unittest.mock import AsyncMock
 
+import pytest
+from cropsflow import Injector, InjectionScope
+from cropsflow.core.testing import CropsFlowTesting
+
+from cropsflow_dom.html_dom import HTMLModule
 from cropsflow_dom.html_dom.actions import HTMLSelectAllAction
-from cropsflow_dom.html_dom.services.html_service import HtmlService
 from cropsflow_dom.html_dom.html_context import HTMLTaskContext
+from cropsflow_dom.html_dom.services import HtmlService
 
 
 @pytest.fixture
@@ -23,18 +26,22 @@ def html_content():
 
 
 @pytest.fixture
-def html_service():
-    return HtmlService()
+async def injector():
+    return await CropsFlowTesting.create_test_module(imports=[HTMLModule])
 
 
 @pytest.fixture
-def context(html_content, html_service):
-    return HTMLTaskContext(element=html_service.parse(html_content))
+def action(injector: Injector):
+    return injector.resolve(token=HTMLSelectAllAction, scope=InjectionScope.TRANSIENT)
+
+
+@pytest.fixture
+def context(html_content):
+    return HTMLTaskContext(element=HtmlService.parse(html_content))
 
 
 @pytest.mark.asyncio
-async def test_select_all_with_css_selector(context, html_service):
-    action = HTMLSelectAllAction(html_service)
+async def test_select_all_with_css_selector(action: HTMLSelectAllAction, context):
     action.next = AsyncMock()
 
     options: Dict[str, Any] = {'css': '.item'}
@@ -49,8 +56,7 @@ async def test_select_all_with_css_selector(context, html_service):
 
 
 @pytest.mark.asyncio
-async def test_select_all_with_xpath_selector(context, html_service):
-    action = HTMLSelectAllAction(html_service)
+async def test_select_all_with_xpath_selector(action: HTMLSelectAllAction, context):
     action.next = AsyncMock()
 
     options: Dict[str, Any] = {'xpath': '//div[@class="item"]'}
@@ -61,8 +67,7 @@ async def test_select_all_with_xpath_selector(context, html_service):
 
 
 @pytest.mark.asyncio
-async def test_select_all_with_no_matches(context, html_service):
-    action = HTMLSelectAllAction(html_service)
+async def test_select_all_with_no_matches(action: HTMLSelectAllAction, context):
     action.next = AsyncMock()
 
     options: Dict[str, Any] = {'css': '.not-exist'}
@@ -73,8 +78,7 @@ async def test_select_all_with_no_matches(context, html_service):
 
 
 @pytest.mark.asyncio
-async def test_select_all_with_no_selectors(context, html_service):
-    action = HTMLSelectAllAction(html_service)
+async def test_select_all_with_no_selectors(action: HTMLSelectAllAction, context):
     action.next = AsyncMock()
 
     options = {}

@@ -1,8 +1,8 @@
 from cropsflow.common.decorators import module
 
-from .actions import HTMLHasChildAction, HTMLSelectAllAction, HTMLSelectFirstAction
-from .pipes import HTMLAttributePipe, HTMLTextContentPipe
-from .services import HtmlService
+from cropsflow_dom.html_dom.actions import HTMLHasChildAction, HTMLSelectAllAction, HTMLSelectFirstAction
+from cropsflow_dom.html_dom.pipes import HTMLAttributePipe, HTMLTextContentPipe
+from cropsflow_dom.html_dom.services import HtmlService
 
 
 @module(

@@ -1,7 +1,11 @@
 import pytest
-from cropsflow_dom.html_dom.pipes.html_textcontent_pipe import HTMLTextContentPipe
-from cropsflow_dom.html_dom.services.html_service import HtmlService
+from cropsflow import Injector, InjectionScope
+from cropsflow.core.testing import CropsFlowTesting
+
+from cropsflow_dom.html_dom import HTMLModule
+from cropsflow_dom.html_dom.pipes import HTMLTextContentPipe
 from cropsflow_dom.html_dom.html_context import HTMLTaskContext
+from cropsflow_dom.html_dom.services import HtmlService
 
 
 @pytest.fixture
@@ -18,52 +22,51 @@ def html_content():
 
 
 @pytest.fixture
-def html_service():
-    return HtmlService()
+async def injector():
+    return await CropsFlowTesting.create_test_module(imports=[HTMLModule])
 
 
 @pytest.fixture
-def context(html_content, html_service):
-    return HTMLTaskContext(html_service.parse(html_content))
+def pipe(injector: Injector):
+    return injector.resolve(token=HTMLTextContentPipe, scope=InjectionScope.TRANSIENT)
 
 
-def test_text_pipe_with_css_and_trim(html_service, context):
-    pipe = HTMLTextContentPipe(html_service)
+@pytest.fixture
+def context(html_content):
+    return HTMLTaskContext(element=HtmlService.parse(html_content))
+
+
+def test_text_pipe_with_css_and_trim(pipe, context):
     options = {'css': '.note', 'trim': True}
     pipe.accumulate(context, options)
     assert pipe.get_data() == "Hello World"
 
 
-def test_text_pipe_with_css_and_no_trim(html_service, context):
-    pipe = HTMLTextContentPipe(html_service)
+def test_text_pipe_with_css_and_no_trim(pipe, context):
     options = {'css': '.note', 'trim': False}
     pipe.accumulate(context, options)
     assert pipe.get_data() == "  Hello World  "
 
 
-def test_text_pipe_with_xpath(html_service, context):
-    pipe = HTMLTextContentPipe(html_service)
+def test_text_pipe_with_xpath(pipe, context):
     options = {'xpath': '//span[@id="target"]'}
     pipe.accumulate(context, options)
     assert pipe.get_data() == "Some text content"
 
 
-def test_text_pipe_with_no_match_uses_default(html_service, context):
-    pipe = HTMLTextContentPipe(html_service)
+def test_text_pipe_with_no_match_uses_default(pipe, context):
     options = {'css': '.non-existent', 'default': 'Fallback'}
     with pytest.raises(Exception):
         pipe.accumulate(context, options)
 
 
-def test_text_pipe_with_no_selector_uses_context_element(html_service, context):
-    pipe = HTMLTextContentPipe(html_service)
+def test_text_pipe_with_no_selector_uses_context_element(pipe, context):
     options = {}
     pipe.accumulate(context, options)
     assert "Hello World" in pipe.get_data() or "Some text content" in pipe.get_data()
 
 
-def test_text_pipe_empty_element_and_default(html_service, context):
-    pipe = HTMLTextContentPipe(html_service)
+def test_text_pipe_empty_element_and_default(pipe, context):
     options = {
         'xpath': '//not-found',
         'default': 'EmptyFallback'

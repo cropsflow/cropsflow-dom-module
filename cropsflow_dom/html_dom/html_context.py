@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from lxml import html
 
-from ..dom_task_context import DOMTaskContext
+from cropsflow_dom.dom_task_context import DOMTaskContext
 
 
 @dataclass

@@ -1,14 +1,21 @@
 import pytest
-from lxml import html
+from cropsflow.common import InjectionScope
+from cropsflow.core import Injector
+from cropsflow.core.testing import CropsFlowTesting
 
+from cropsflow_dom.html_dom import HTMLTaskContext, HTMLModule
 from cropsflow_dom.html_dom.actions.html_has_child_action import HTMLHasChildAction
-from cropsflow_dom.html_dom import HTMLTaskContext
-from cropsflow_dom.html_dom.services.html_service import HtmlService
+from cropsflow_dom.html_dom.services import HtmlService
 
 
 @pytest.fixture
-def html_service():
-    return HtmlService()
+async def injector():
+    return await CropsFlowTesting.create_test_module(imports=[HTMLModule])
+
+
+@pytest.fixture
+def action(injector: Injector):
+    return injector.resolve(token=HTMLHasChildAction, scope=InjectionScope.TRANSIENT)
 
 
 @pytest.fixture
@@ -26,18 +33,12 @@ def html_content():
 
 
 @pytest.fixture
-def html_element(html_content: str, html_service: HtmlService):
-    return html_service.parse(html_content)
-
-
-@pytest.fixture
-def context(html_element):
-    return HTMLTaskContext(element=html_element)
+def context(html_content):
+    return HTMLTaskContext(element=HtmlService.parse(html_content))
 
 
 @pytest.mark.asyncio
-async def test_has_child_with_css_match(html_service, context):
-    action = HTMLHasChildAction(html_service=html_service)
+async def test_has_child_with_css_match(action: HTMLHasChildAction, context):
     context = await action.run(context, options={"css": ".item"})
 
     assert isinstance(context, HTMLTaskContext)
@@ -45,8 +46,7 @@ async def test_has_child_with_css_match(html_service, context):
 
 
 @pytest.mark.asyncio
-async def test_has_child_with_xpath_match(html_service, context):
-    action = HTMLHasChildAction(html_service=html_service)
+async def test_has_child_with_xpath_match(action: HTMLHasChildAction, context):
     result = await action.run(context, options={"xpath": '//*[@id="div1"]'})
 
     assert isinstance(result, HTMLTaskContext)
@@ -54,15 +54,13 @@ async def test_has_child_with_xpath_match(html_service, context):
 
 
 @pytest.mark.asyncio
-async def test_has_child_with_no_match(html_service, context):
-    action = HTMLHasChildAction(html_service=html_service)
+async def test_has_child_with_no_match(action: HTMLHasChildAction, context):
     result = await action.run(context, options={"css": ".not-found"})
 
     assert result is context  # fallback to original context
 
 
 @pytest.mark.asyncio
-async def test_has_child_with_no_selectors(html_service, context):
-    action = HTMLHasChildAction(html_service=html_service)
+async def test_has_child_with_no_selectors(action: HTMLHasChildAction, context):
     with pytest.raises(Exception):
-        result = await action.run(context, options={})
+        await action.run(context, options={})
