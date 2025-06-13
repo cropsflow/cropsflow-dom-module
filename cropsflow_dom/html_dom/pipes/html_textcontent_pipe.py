@@ -50,4 +50,4 @@ class HTMLTextContentPipe(Pipe[str]):
         data = data or default
         if data is not None and trim:
             data = data.strip()
-        self.set_data(data)
+        self._data = data
