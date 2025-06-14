@@ -57,16 +57,22 @@ async def test_select_all_with_css_selector(action: HTMLSelectAllAction, context
 
 @pytest.mark.asyncio
 async def test_select_all_with_next_call(action: HTMLSelectAllAction, context):
-    async def next(context: HTMLTaskContext):
-        print(context.element.text_content())
-        assert context.element.tag == 'div'
+    auto_next = AsyncMock()
 
-    action.next = next
+    async def next_call_back(ctx: HTMLTaskContext):
+        print(ctx.element.text_content())
+        assert isinstance(ctx, HTMLTaskContext)
+        assert ctx.element.tag == 'div'
+        auto_next()
+
+    action.next = next_call_back
 
     options: Dict[str, Any] = {'css': '.item'}
-    result = await action.run(context, options)
+    next_context = await action.run(context, options)
 
-    assert isinstance(result, HTMLTaskContext)
+    assert isinstance(next_context, HTMLTaskContext)
+    assert auto_next.call_count == 3
+    assert len(auto_next.call_args_list) == 3
 
 
 @pytest.mark.asyncio

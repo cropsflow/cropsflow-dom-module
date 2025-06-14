@@ -3,7 +3,7 @@ from cropsflow import Injector, InjectionScope
 from cropsflow.core.testing import CropsFlowTesting
 
 from cropsflow_dom.html_dom import HTMLModule
-from cropsflow_dom.html_dom.pipes import HTMLTextContentPipe
+from cropsflow_dom.html_dom.actions import HTMLGetTextContentPipe
 from cropsflow_dom.html_dom.context import HTMLTaskContext
 from cropsflow_dom.html_dom.services import HtmlService
 
@@ -27,8 +27,8 @@ async def injector():
 
 
 @pytest.fixture
-def pipe(injector: Injector):
-    return injector.resolve(token=HTMLTextContentPipe, scope=InjectionScope.TRANSIENT)
+def action(injector: Injector):
+    return injector.resolve(token=HTMLGetTextContentPipe, scope=InjectionScope.TRANSIENT)
 
 
 @pytest.fixture
@@ -36,40 +36,40 @@ def context(html_content):
     return HTMLTaskContext(element=HtmlService.parse(html_content))
 
 
-def test_text_pipe_with_css_and_trim(pipe, context):
+async def test_get_text_action_with_css_and_trim(action, context):
     options = {'css': '.note', 'trim': True}
-    pipe.accumulate(context, options)
-    assert pipe.get_data() == "Hello World"
+    await action.run(context, options)
+    assert action.get_data() == "Hello World"
 
 
-def test_text_pipe_with_css_and_no_trim(pipe, context):
+async def test_get_text_action_with_css_and_no_trim(action, context):
     options = {'css': '.note', 'trim': False}
-    pipe.accumulate(context, options)
-    assert pipe.get_data() == "  Hello World  "
+    await action.run(context, options)
+    assert action.get_data() == "  Hello World  "
 
 
-def test_text_pipe_with_xpath(pipe, context):
+async def test_get_text_action_with_xpath(action, context):
     options = {'xpath': '//span[@id="target"]'}
-    pipe.accumulate(context, options)
-    assert pipe.get_data() == "Some text content"
+    await action.run(context, options)
+    assert action.get_data() == "Some text content"
 
 
-def test_text_pipe_with_no_match_uses_default(pipe, context):
+async def test_get_text_action_with_no_match_uses_default(action, context):
     options = {'css': '.non-existent', 'default': 'Fallback'}
     with pytest.raises(Exception):
-        pipe.accumulate(context, options)
+        await action.run(context, options)
 
 
-def test_text_pipe_with_no_selector_uses_context_element(pipe, context):
+async def test_get_text_action_with_no_selector_uses_conget_text_element(action, context):
     options = {}
-    pipe.accumulate(context, options)
-    assert "Hello World" in pipe.get_data() or "Some text content" in pipe.get_data()
+    await action.run(context, options)
+    assert "Hello World" in action.get_data() or "Some text content" in action.get_data()
 
 
-def test_text_pipe_empty_element_and_default(pipe, context):
+async def test_get_text_action_empty_element_and_default(action, context):
     options = {
         'xpath': '//not-found',
         'default': 'EmptyFallback'
     }
     with pytest.raises(Exception):
-        pipe.accumulate(context, options)
+        await action.run(context, options)
