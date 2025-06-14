@@ -1,27 +1,27 @@
 import html
 from typing import Dict, Any
 
-from cropsflow.common import Pipe, pipe, option
+from cropsflow import TaskContext
+from cropsflow.common import DataAction, action, option
+from cropsflow.common.abstracts.data_action import C
 
-from ..html_context import HTMLTaskContext
-from ..services import HtmlService
+from cropsflow_dom.html_dom.context import HTMLTaskContext
+from cropsflow_dom.html_dom.services import HtmlService
 
 
-@pipe(selector='html-attribute-pipe')
-@option(key='name', meta_type=str, required=True)
+@action(selector='html-get-text-content')
 @option(key='trim', meta_type=bool, default=True)
 @option(key='xpath', meta_type=str, default=None)
 @option(key='css', meta_type=str, default=None)
 @option(key='default', meta_type=str, default=None)
 @option(key='required', meta_type=bool, default=True)
-class HTMLAttributePipe(Pipe[str]):
+class HTMLGetTextContentPipe(DataAction[HTMLTaskContext, str]):
+
     def __init__(self, html_service: HtmlService):
         super().__init__(data=None)
         self.html_service = html_service
 
-    def accumulate(self, context: HTMLTaskContext, options: Dict[str, Any] = dict[str, any](), data: str = None,
-                   accessor: str = None) -> None:
-        name: str = options.get('name')
+    async def run(self, context: C, options: Dict[str, Any]) -> TaskContext:
         trim: str = options.get('trim', True)
         xpath_selector: str = options.get('xpath', None)
         css_selector: str = options.get('css', None)
@@ -46,10 +46,11 @@ class HTMLAttributePipe(Pipe[str]):
         else:
             html_element = context.element
 
-        data: str = html_element.get(name)
-        if data is None and required:
-            raise Exception(f"Required attribute value of '{name}'")
-        data = data or default
-        if data is not None and trim:
-            data = data.strip()
-        self._data = data
+        text_content: str = html_element.text_content()
+        if text_content is None and required:
+            raise Exception(f"Required attribute value for text content")
+        text_content = text_content or default
+        if text_content is not None and trim:
+            text_content = text_content.strip()
+        self._data = text_content
+        return context

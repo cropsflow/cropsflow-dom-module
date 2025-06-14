@@ -2,14 +2,14 @@ from typing import Dict, Any
 
 from cropsflow.common import Action, action, option, TaskContext
 
-from ..html_context import HTMLTaskContext
+from ..context import HTMLTaskContext
 from ..services import HtmlService
 
 
-@action(selector='html-select-first')
+@action(selector='html-has-child', auto_next=False)
 @option(key='xpath', meta_type=str, default=None)
 @option(key='css', meta_type=str, default=None)
-class HTMLSelectFirstAction(Action):
+class HTMLHasChildAction(Action):
     def __init__(self, html_service: HtmlService):
         self.html_service = html_service
 
@@ -27,7 +27,5 @@ class HTMLSelectFirstAction(Action):
             raise Exception("Neither 'xpath' or 'css' selection pattern was provided")
 
         if len(html_elements) > 0:
-            return HTMLTaskContext(element=html_elements[0])
-        else:
-            raise Exception(
-                f"Could not find element by selector {'css' if css_selector else 'xpath'} : '{css_selector or xpath_selector}'")
+            await self.next(context=HTMLTaskContext(element=html_elements[0]))
+        return context

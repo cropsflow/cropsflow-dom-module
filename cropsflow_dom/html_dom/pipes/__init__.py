@@ -1,2 +1,0 @@
-from .html_textcontent_pipe import HTMLTextContentPipe
-from .html_attribute_pipe import HTMLAttributePipe

@@ -1,18 +1,17 @@
-import warnings
 from typing import Dict, Any
 
 from cropsflow.common import Action, action, option, TaskContext
 
-from ..html_context import HTMLTaskContext
+from ..context import HTMLTaskContext
 from ..services import HtmlService
 
 
-@action(selector='html-select_all', auto_next=False)
+@action(selector='html-select-first')
 @option(key='xpath', meta_type=str, default=None)
 @option(key='css', meta_type=str, default=None)
-class HTMLSelectAllAction(Action):
+class HTMLSelectFirstAction(Action):
     def __init__(self, html_service: HtmlService):
-        self.html_service: HtmlService = html_service
+        self.html_service = html_service
 
     async def run(self, context: HTMLTaskContext, options: Dict[str, Any] = {}) -> TaskContext:
         xpath_selector: str = options.get('xpath', None)
@@ -26,9 +25,9 @@ class HTMLSelectAllAction(Action):
             html_elements = self.html_service.find_elements_by_xpath(element=context.element, xpath=xpath_selector)
         else:
             raise Exception("Neither 'xpath' or 'css' selection pattern was provided")
-        if len(html_elements) == 0:
-            warnings.warn(
-                f"Empty selections found by by selector {'css' if css_selector else 'xpath'} : '{css_selector or xpath_selector}'")
-        for element in html_elements:
-            await self.next(HTMLTaskContext(element=element))
-        return context
+
+        if len(html_elements) > 0:
+            return HTMLTaskContext(element=html_elements[0])
+        else:
+            raise Exception(
+                f"Could not find element by selector {'css' if css_selector else 'xpath'} : '{css_selector or xpath_selector}'")

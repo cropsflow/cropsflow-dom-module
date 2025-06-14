@@ -1,6 +1,6 @@
 from cropsflow.common.decorators import module
 
-from cropsflow_dom.html_dom.html_module import HTMLModule
+from cropsflow_dom.html_dom.module import HTMLModule
 from cropsflow_dom.xml_dom.xml_module import XMLModule
 
 
