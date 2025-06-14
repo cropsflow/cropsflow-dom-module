@@ -4,7 +4,7 @@ from cropsflow.core.testing import CropsFlowTesting
 
 from cropsflow_dom.html_dom import HTMLModule
 from cropsflow_dom.html_dom.pipes import HTMLAttributePipe
-from cropsflow_dom.html_dom.html_context import HTMLTaskContext
+from cropsflow_dom.html_dom.context import HTMLTaskContext
 from cropsflow_dom.html_dom.services import HtmlService
 
 

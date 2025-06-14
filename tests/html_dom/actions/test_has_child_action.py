@@ -4,7 +4,7 @@ from cropsflow.core import Injector
 from cropsflow.core.testing import CropsFlowTesting
 
 from cropsflow_dom.html_dom import HTMLTaskContext, HTMLModule
-from cropsflow_dom.html_dom.actions.html_has_child_action import HTMLHasChildAction
+from cropsflow_dom.html_dom.actions.has_child_action import HTMLHasChildAction
 from cropsflow_dom.html_dom.services import HtmlService
 
 

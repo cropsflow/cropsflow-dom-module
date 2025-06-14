@@ -7,7 +7,7 @@ from cropsflow.core.testing import CropsFlowTesting
 
 from cropsflow_dom.html_dom import HTMLModule
 from cropsflow_dom.html_dom.actions import HTMLSelectAllAction
-from cropsflow_dom.html_dom.html_context import HTMLTaskContext
+from cropsflow_dom.html_dom.context import HTMLTaskContext
 from cropsflow_dom.html_dom.services import HtmlService
 
 
@@ -53,6 +53,20 @@ async def test_select_all_with_css_selector(action: HTMLSelectAllAction, context
     # Verify each call used XMLTaskContext
     for call_args in action.next.call_args_list:
         assert isinstance(call_args.args[0], HTMLTaskContext)
+
+
+@pytest.mark.asyncio
+async def test_select_all_with_next_call(action: HTMLSelectAllAction, context):
+    async def next(context: HTMLTaskContext):
+        print(context.element.text_content())
+        assert context.element.tag == 'div'
+
+    action.next = next
+
+    options: Dict[str, Any] = {'css': '.item'}
+    result = await action.run(context, options)
+
+    assert isinstance(result, HTMLTaskContext)
 
 
 @pytest.mark.asyncio
